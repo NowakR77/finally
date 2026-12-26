@@ -39,6 +39,15 @@ docker run -v finally-data:/app/db -p 127.0.0.1:8000:8000 --env-file .env finall
 
 The app has no login, so this command makes it reachable from your own computer only. Add a password before hosting it anywhere.
 
+Docker support is still to be built. Until then, run it directly (needs Node 22+ and [uv](https://docs.astral.sh/uv/)):
+
+```bash
+cd frontend && npm ci && npm run build
+cd ../backend && STATIC_DIR=../frontend/out uv run uvicorn app.main:get_app --factory --timeout-graceful-shutdown 2
+```
+
+For frontend work, run `npm run dev` in `frontend/` alongside the backend and open http://localhost:3000.
+
 ## Environment Variables
 
 | Variable | Required | Description |

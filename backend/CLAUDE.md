@@ -12,8 +12,11 @@ uv sync --extra dev   # Install all dependencies including test/lint tools
 Run from `backend/` (single worker only, prices live in memory):
 
 ```bash
-uv run uvicorn app.main:get_app --factory --port 8000
+uv run uvicorn app.main:get_app --factory --port 8000 --timeout-graceful-shutdown 2
 ```
+
+Keep the shutdown timeout: an open price stream otherwise blocks shutdown until the browser closes.
+To serve the built frontend, run `npm run build` in `frontend/` and set `STATIC_DIR=../frontend/out`.
 
 | File | Purpose |
 |---|---|

@@ -214,3 +214,5 @@ node_modules/
 .next/
 !/frontend/lib/
 !/frontend/src/lib/
+/frontend/out/
+*.tsbuildinfo
