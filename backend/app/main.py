@@ -33,6 +33,7 @@ SNAPSHOT_INTERVAL = 30.0
 async def _snapshot_loop(service: TradingService) -> None:
     while True:
         try:
+            service.save_prices()
             service.record_snapshot()
         except Exception:
             logger.exception("Portfolio snapshot failed")
@@ -46,7 +47,7 @@ def create_app(db_path: Path | str, static_dir: Path | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db = Database(db_path)
         db.initialize()
-        source = create_market_data_source(cache)
+        source = create_market_data_source(cache, db.load_prices())
         service = TradingService(db, cache, source)
         await source.start(service.tracked_tickers())
         app.state.service = service
@@ -57,6 +58,7 @@ def create_app(db_path: Path | str, static_dir: Path | None = None) -> FastAPI:
             snapshots.cancel()
             await asyncio.gather(snapshots, return_exceptions=True)
             await source.stop()
+            service.save_prices()
 
     app = FastAPI(title="FinAlly", lifespan=lifespan)
 

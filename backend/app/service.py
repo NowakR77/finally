@@ -68,6 +68,8 @@ class TradingService:
             "change": None,
             "change_percent": None,
             "direction": "flat",
+            "day_open": None,
+            "day_change_percent": None,
         }
 
     def get_watchlist(self) -> list[dict]:
@@ -219,8 +221,12 @@ class TradingService:
                 {**trade, "user_id": USER_ID},
             )
         await self._sync_tracking(ticker)
+        self.save_prices()
         self.record_snapshot()
         return trade
+
+    def save_prices(self) -> None:
+        self.db.save_prices({t: u.price for t, u in self.cache.get_all().items()})
 
     def record_snapshot(self) -> bool:
         """Store the total value. Skipped while a held ticker has no price yet,

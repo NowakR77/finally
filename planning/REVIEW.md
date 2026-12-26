@@ -2,24 +2,24 @@
 
 Reviewed 2026-12-26 against the plan and the existing code, before and during the backend build.
 
-**Verdict:** The plan is sound and ready to build. The architecture suits a single-user demo and the scope is well contained. The gaps are mostly unspecified behaviour. Three need a decision from you; the rest were settled in the backend and are listed below.
+**Verdict:** The plan is sound and ready to build. The architecture suits a single-user demo and the scope is well contained. The gaps are mostly unspecified behaviour. Three needed a decision and all are now agreed; the rest were settled in the backend and are listed below.
 
-## Decisions needed
+## Decisions (all recommendations agreed 2026-12-26)
 
 ### 1. Simulated prices reset on restart, but the portfolio does not
 The database survives a restart; simulator prices start again from their seeds. Tickers without a seed get a new random price between $50 and $300. In a test, 20 PYPL bought at $116.60 showed a false **+$499.60 (21%)** profit after a restart.
 
-**Recommendation:** save the last price per ticker and start the simulator from it.
+**Done:** save the last price per ticker and start the simulator from it.
 
 ### 2. "Daily change %" has no data source (section 10)
 The price feed's `change_percent` compares with the previous tick, about 500 ms earlier. Displaying it as the daily change would be wrong.
 
-**Recommendation:** add a `day_open` price to the feed: the previous close for Massive, and the first price of the session for the simulator. Do this before building the watchlist UI.
+**Done:** add a `day_open` price to the feed: the previous close for Massive, and the first price of the session for the simulator.
 
 ### 3. No login, but a cloud deployment is suggested (section 11)
 Anyone who can reach the port can trade and spend your OpenRouter credit through `/api/chat`. The documented `-p 8000:8000` also exposes the app to the local network.
 
-**Recommendation:** use `-p 127.0.0.1:8000:8000` in the README and scripts, and require a password before any cloud deployment.
+**Done in the README and plan (scripts to follow):** use `-p 127.0.0.1:8000:8000` in the README and scripts, and require a password before any cloud deployment.
 
 ## Settled in the backend
 

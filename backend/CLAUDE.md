@@ -43,7 +43,9 @@ Errors are `{"detail": "..."}`: 400 broken trading rule, 404 not on watchlist, 4
 | `GET /api/chat/history?limit=50` | `{messages: [{id, role, content, actions, created_at}]}`, oldest first |
 | `GET /api/stream/prices` | SSE; each event maps every tracked ticker to its `PriceUpdate` |
 
-`change_percent` is the change since the previous tick, not the daily change.
+`change_percent` is the change since the previous tick. For the daily change use
+`day_change_percent`, measured from `day_open`: the previous close with Massive, the first price
+of the session with the simulator. Last prices are saved, so the simulator continues after a restart.
 
 ## Market Data API
 

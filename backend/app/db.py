@@ -51,6 +51,11 @@ CREATE TABLE IF NOT EXISTS portfolio_snapshots (
     recorded_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_snapshots_time ON portfolio_snapshots (user_id, recorded_at);
+CREATE TABLE IF NOT EXISTS last_prices (
+    ticker TEXT PRIMARY KEY,
+    price REAL NOT NULL,
+    updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS chat_messages (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL DEFAULT 'default',
@@ -93,6 +98,22 @@ class Database:
                     "INSERT INTO watchlist (id, user_id, ticker, added_at) VALUES (?, ?, ?, ?)",
                     [(new_id(), USER_ID, t, now_iso()) for t in DEFAULT_TICKERS],
                 )
+
+    def load_prices(self) -> dict[str, float]:
+        with self.transaction() as conn:
+            rows = conn.execute("SELECT ticker, price FROM last_prices").fetchall()
+        return {r["ticker"]: r["price"] for r in rows}
+
+    def save_prices(self, prices: dict[str, float]) -> None:
+        """Remember prices so the simulator can continue from them after a restart."""
+        now = now_iso()
+        with self.transaction() as conn:
+            conn.executemany(
+                "INSERT INTO last_prices (ticker, price, updated_at) VALUES (?, ?, ?) "
+                "ON CONFLICT (ticker) DO UPDATE SET price = excluded.price, "
+                "updated_at = excluded.updated_at",
+                [(ticker, price, now) for ticker, price in prices.items()],
+            )
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:

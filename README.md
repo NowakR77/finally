@@ -32,10 +32,12 @@ cp .env.example .env
 
 # Run with Docker
 docker build -t finally .
-docker run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
+docker run -v finally-data:/app/db -p 127.0.0.1:8000:8000 --env-file .env finally
 
 # Open http://localhost:8000
 ```
+
+The app has no login, so this command makes it reachable from your own computer only. Add a password before hosting it anywhere.
 
 ## Environment Variables
 

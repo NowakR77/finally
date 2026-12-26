@@ -212,3 +212,23 @@ def test_static_files_do_not_hide_api(tmp_path, db_path):
     with TestClient(create_app(db_path, static_dir=tmp_path)) as c:
         assert c.get("/").text == "frontend"
         assert c.get("/api/health").json() == {"status": "ok"}
+
+
+def test_prices_continue_after_restart(client, db_path):
+    client.post("/api/watchlist", json={"ticker": "PYPL"})
+    set_price(client, "PYPL", 123.45)
+    trade(client, "buy", 1, "PYPL")
+    with TestClient(create_app(db_path)) as again:
+        p = again.get("/api/portfolio").json()
+        assert p["positions"][0]["current_price"] == 123.45
+        assert p["unrealized_pnl"] == 0
+
+
+def test_daily_change_uses_session_open(client):
+    client.post("/api/watchlist", json={"ticker": "PYPL"})
+    start = client.post("/api/watchlist", json={"ticker": "PYPL"}).json()["price"]
+    for factor in (1.05, 1.1):
+        set_price(client, "PYPL", start * factor)
+    entry = client.post("/api/watchlist", json={"ticker": "PYPL"}).json()
+    assert entry["day_open"] == start
+    assert entry["day_change_percent"] == pytest.approx(10, abs=0.02)

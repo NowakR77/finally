@@ -101,10 +101,12 @@ class MassiveDataSource(MarketDataSource):
                     price = snap.last_trade.price
                     # Massive timestamps are Unix milliseconds → convert to seconds
                     timestamp = snap.last_trade.timestamp / 1000.0
+                    prev_close = getattr(getattr(snap, "prev_day", None), "close", None)
                     self._cache.update(
                         ticker=snap.ticker,
                         price=price,
                         timestamp=timestamp,
+                        day_open=prev_close if isinstance(prev_close, (int, float)) else None,
                     )
                     processed += 1
                 except (AttributeError, TypeError) as e:
