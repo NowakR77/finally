@@ -396,7 +396,7 @@ FastAPI serves the static frontend files and all API routes on port 8000.
 The SQLite database persists via a named Docker volume:
 
 ```bash
-docker run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
+docker run -v finally-data:/app/db -p 127.0.0.1:8000:8000 --env-file .env finally
 ```
 
 The `db/` directory in the project root maps to `/app/db` in the container. The backend writes `finally.db` to this path.
@@ -418,6 +418,8 @@ The `db/` directory in the project root maps to `/app/db` in the container. The 
 All scripts should be idempotent — safe to run multiple times.
 
 ### Optional Cloud Deployment
+
+The app has no login: add a password before any deployment, since anyone who can reach it can trade and spend the OpenRouter credit.
 
 The container is designed to deploy to AWS App Runner, Render, or any container platform. A Terraform configuration for App Runner may be provided in a `deploy/` directory as a stretch goal, but is not part of the core build.
 

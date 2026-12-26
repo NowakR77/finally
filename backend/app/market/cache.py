@@ -20,22 +20,33 @@ class PriceCache:
         self._lock = Lock()
         self._version: int = 0  # Monotonically increasing; bumped on every update
 
-    def update(self, ticker: str, price: float, timestamp: float | None = None) -> PriceUpdate:
+    def update(
+        self,
+        ticker: str,
+        price: float,
+        timestamp: float | None = None,
+        day_open: float | None = None,
+    ) -> PriceUpdate:
         """Record a new price for a ticker. Returns the created PriceUpdate.
 
         Automatically computes direction and change from the previous price.
+        `day_open` is the reference for the daily change (the previous close for real
+        data). When omitted, the ticker's first price of the session is kept.
         If this is the first update for the ticker, previous_price == price (direction='flat').
         """
         with self._lock:
             ts = timestamp or time.time()
             prev = self._prices.get(ticker)
             previous_price = prev.price if prev else price
+            if day_open is None:
+                day_open = prev.day_open if prev else price
 
             update = PriceUpdate(
                 ticker=ticker,
                 price=round(price, 2),
                 previous_price=round(previous_price, 2),
                 timestamp=ts,
+                day_open=round(day_open, 2) if day_open is not None else None,
             )
             self._prices[ticker] = update
             self._version += 1

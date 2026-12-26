@@ -52,7 +52,10 @@ class GBMSimulator:
         tickers: list[str],
         dt: float = DEFAULT_DT,
         event_probability: float = 0.001,
+        initial_prices: dict[str, float] | None = None,
     ) -> None:
+        # Known last prices, used instead of the seeds when a ticker is (re-)added
+        self._last_prices = dict(initial_prices or {})
         self._dt = dt
         self._event_prob = event_probability
 
@@ -129,7 +132,7 @@ class GBMSimulator:
         if ticker not in self._prices:
             return
         self._tickers.remove(ticker)
-        del self._prices[ticker]
+        self._last_prices[ticker] = self._prices.pop(ticker)
         del self._params[ticker]
         self._rebuild_cholesky()
 
@@ -148,7 +151,11 @@ class GBMSimulator:
         if ticker in self._prices:
             return
         self._tickers.append(ticker)
-        self._prices[ticker] = SEED_PRICES.get(ticker, random.uniform(50.0, 300.0))
+        self._prices[ticker] = (
+            self._last_prices.get(ticker)
+            or SEED_PRICES.get(ticker)
+            or random.uniform(50.0, 300.0)
+        )
         self._params[ticker] = TICKER_PARAMS.get(ticker, dict(DEFAULT_PARAMS))
 
     def _rebuild_cholesky(self) -> None:
@@ -209,7 +216,9 @@ class SimulatorDataSource(MarketDataSource):
         price_cache: PriceCache,
         update_interval: float = 0.5,
         event_probability: float = 0.001,
+        initial_prices: dict[str, float] | None = None,
     ) -> None:
+        self._initial_prices = initial_prices
         self._cache = price_cache
         self._interval = update_interval
         self._event_prob = event_probability
@@ -220,6 +229,7 @@ class SimulatorDataSource(MarketDataSource):
         self._sim = GBMSimulator(
             tickers=tickers,
             event_probability=self._event_prob,
+            initial_prices=self._initial_prices,
         )
         # Seed the cache with initial prices so SSE has data immediately
         for ticker in tickers:

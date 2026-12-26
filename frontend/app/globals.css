@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0d1117;
+  --color-panel: #131922;
+  --color-raised: #1c2430;
+  --color-line: #2a3441;
+  --color-ink: #e3e8ee;
+  --color-dim: #93a0b0;
+  --color-accent: #ecad0a;
+  --color-blue: #209dd7;
+  --color-purple: #753991;
+  --color-up: #35b56a;
+  --color-down: #f0616d;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-ink font-sans text-[13px];
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 1px;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+@utility field {
+  @apply bg-bg border border-line rounded px-2 h-8 min-w-0 placeholder:text-dim;
+}
+
+.flash-up {
+  animation: flash-up 500ms ease-out;
+}
+.flash-down {
+  animation: flash-down 500ms ease-out;
+}
+@keyframes flash-up {
+  from {
+    background: rgb(53 181 106 / 0.5);
+  }
+}
+@keyframes flash-down {
+  from {
+    background: rgb(240 97 109 / 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-up,
+  .flash-down {
+    animation: none;
+  }
+}
+
+.workspace {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "watch" "chart" "trade" "heat" "pnl" "pos" "chat";
+  grid-template-rows: auto 18rem auto 13rem 13rem minmax(10rem, auto) auto;
+}
+@media (width >= 48rem) {
+  .workspace {
+    grid-template-columns: 19rem minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "watch chart chart"
+      "watch trade trade"
+      "watch heat pnl"
+      "pos pos pos"
+      "chat chat chat";
+    grid-template-rows: minmax(18rem, 1fr) auto 13rem minmax(10rem, auto) auto;
+  }
+}
+@media (width >= 64rem) {
+  .workspace {
+    grid-template-areas:
+      "watch chart chart"
+      "watch trade trade"
+      "watch heat pnl"
+      "watch pos pos";
+    grid-template-rows: minmax(0, 1.5fr) auto minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+  .workspace.with-chat {
+    grid-template-columns: 19rem minmax(0, 1fr) minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      "watch chart chart chat"
+      "watch trade trade chat"
+      "watch heat pnl chat"
+      "watch pos pos chat";
+  }
+}

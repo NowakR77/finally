@@ -199,3 +199,15 @@ class TestMassiveDataSource:
         assert cache.get_price("AAPL") == 190.50
 
         await source.stop()
+
+    async def test_previous_close_is_the_daily_reference(self):
+        """The daily change is measured from the previous close."""
+        cache = PriceCache()
+        source = MassiveDataSource(api_key="test", price_cache=cache)
+        source._tickers = ["AAPL"]
+        source._client = MagicMock()
+        snap = _make_snapshot("AAPL", 110.0, 1707580800000)
+        snap.prev_day.close = 100.0
+        with patch.object(source, "_fetch_snapshots", return_value=[snap]):
+            await source._poll_once()
+        assert cache.get("AAPL").day_change_percent == 10.0
